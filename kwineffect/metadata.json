@@ -10,12 +10,12 @@
         "Description[zh_TW]": "讓 Darkly 的浮動標題列選項在較新的 Plasma 版本中正常運作",
         "EnabledByDefault": true,
         "License": "GPL",
-        "Name": "Floating titlebar",
-        "Name[de]": "Schwebende Titelleiste",
-        "Name[fr]": "Barre de titre flottante",
-        "Name[ja]": "フローティングタイトルバー",
-        "Name[ko]": "부동 제목 표시줄",
-        "Name[zh_CN]": "浮动标题栏",
-        "Name[zh_TW]": "浮動標題列"
+        "Name": "Floating titlebar (Darkly Tabs)",
+        "Name[de]": "Schwebende Titelleiste (Darkly Tabs)",
+        "Name[fr]": "Barre de titre flottante (Darkly Tabs)",
+        "Name[ja]": "フローティングタイトルバー (Darkly Tabs)",
+        "Name[ko]": "부동 제목 표시줄 (Darkly Tabs)",
+        "Name[zh_CN]": "浮动标题栏 (Darkly Tabs)",
+        "Name[zh_TW]": "浮動標題列 (Darkly Tabs)"
     }
 }

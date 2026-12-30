@@ -461,20 +461,20 @@ namespace KWin
         if (!decoration || !(window->isNormalWindow() || window->isDialog()) || !window->screen()) {
             return std::nullopt;
         }
-        const QVariant radius = decoration->property("darklyContentRadius");
+        const QVariant radius = decoration->property("darklyTabsContentRadius");
         if (!radius.isValid()) {
             return std::nullopt;
         }
-        const QColor line = decoration->property("darklyContentLine").value<QColor>();
-        const QColor topLine = decoration->property("darklyContentTopLine").value<QColor>();
+        const QColor line = decoration->property("darklyTabsContentLine").value<QColor>();
+        const QColor topLine = decoration->property("darklyTabsContentTopLine").value<QColor>();
         return Look{
-            .maximized = decoration->property("darklyShownMaximized").toBool(),
+            .maximized = decoration->property("darklyTabsShownMaximized").toBool(),
             .radius = radius.toReal(),
-            .fill = decoration->property("darklyContentFill").value<QColor>(),
+            .fill = decoration->property("darklyTabsContentFill").value<QColor>(),
             .line = line,
             .topLine = topLine.isValid() ? topLine : line, // an older Darkly has one colour for both
-            .blurShape = RectF(decoration->property("darklyBlurShape").toRectF()),
-            .blurRadius = decoration->property("darklyBlurRadius").toReal(),
+            .blurShape = RectF(decoration->property("darklyTabsBlurShape").toRectF()),
+            .blurRadius = decoration->property("darklyTabsBlurRadius").toReal(),
         };
     }
 
@@ -878,7 +878,8 @@ namespace KWin
         bool eventFilter(QObject *, QEvent *event) override
         {
             // but for the one that this effect sets itself, see CornerBlur::tellDecoration()
-            if (event->type() == QEvent::DynamicPropertyChange && static_cast<QDynamicPropertyChangeEvent *>(event)->propertyName() != "darklyBordersBlurred") {
+            if (event->type() == QEvent::DynamicPropertyChange
+                && static_cast<QDynamicPropertyChangeEvent *>(event)->propertyName() != "darklyTabsBordersBlurred") {
                 changed();
             }
             return false;
@@ -2480,7 +2481,7 @@ void main()
             KDecoration3::Decoration *decoration = window->decoration(); // which can be another one by now
             if (decoration && (state.told == decoration) != blursBorders) {
                 state.told = blursBorders ? decoration : nullptr;
-                decoration->setProperty("darklyBordersBlurred", blursBorders);
+                decoration->setProperty("darklyTabsBordersBlurred", blursBorders);
             }
         }
 

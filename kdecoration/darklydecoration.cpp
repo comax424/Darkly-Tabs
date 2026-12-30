@@ -413,17 +413,17 @@ bool Decoration::init()
     // decoration to say, as it has the settings and the colours, and paints what is next
     // to it. The effect goes by these properties and by nothing else:
     //
-    //  - darklyContentRadius: how round the corners of the content are. It is there only
+    //  - darklyTabsContentRadius: how round the corners of the content are. It is there only
     //    with a floating title bar, and the effect leaves a window without it alone.
-    //  - darklyShownMaximized: whether the title bar, the borders and the corners of the
+    //  - darklyTabsShownMaximized: whether the title bar, the borders and the corners of the
     //    content are in one piece, see shownMaximized()
-    //  - darklyContentFill: the colour of that piece, which the cut corners are filled
+    //  - darklyTabsContentFill: the colour of that piece, which the cut corners are filled
     //    with, or else of the frame. A gap that the content leaves is filled with it too.
-    //  - darklyContentLine: the colour of the line along the bottom of the content, not
+    //  - darklyTabsContentLine: the colour of the line along the bottom of the content, not
     //    valid if there are no lines
-    //  - darklyContentTopLine: the same for the line along the top, which can look like
+    //  - darklyTabsContentTopLine: the same for the line along the top, which can look like
     //    the title bar's highlight if that has one
-    //  - darklyBlurShape and darklyBlurRadius: the rounded rectangle that blurRegion()
+    //  - darklyTabsBlurShape and darklyTabsBlurRadius: the rounded rectangle that blurRegion()
     //    stands for, empty if it is not round. A region is made of whole logical pixels,
     //    so the curve itself, antialiased, is cut by the effect.
     //
@@ -432,31 +432,31 @@ bool Decoration::init()
     //
     // One goes the other way:
     //
-    //  - darklyBordersBlurred: the effect blurs what is behind the borders of this window,
+    //  - darklyTabsBordersBlurred: the effect blurs what is behind the borders of this window,
     //    which is maximized. Then they are not to be a part of blurRegion(), see updateBlur().
     //
     // All that changes how the window is painted comes with damaged(), also another state,
     // which apply() says first of all. So they are right before anything else is told.
     const auto tellEffect = [this] {
         if (!m_internalSettings || !m_internalSettings->floatingTitlebar()) {
-            setProperty("darklyContentRadius", QVariant());
+            setProperty("darklyTabsContentRadius", QVariant());
             return;
         }
         const bool maximized = shownMaximized(this);
         const auto c = window();
         const QColor fill = maximized || borderBottom() < 1 ? titleBarColor() : c->color(c->isActive() ? ColorGroup::Active : ColorGroup::Inactive, ColorRole::Frame);
         const bool round = !maximized && !blurRegion().isEmpty();
-        setProperty("darklyShownMaximized", maximized);
-        setProperty("darklyContentFill", fill);
-        setProperty("darklyContentLine", maximized ? QColor() : EdgeLine);
+        setProperty("darklyTabsShownMaximized", maximized);
+        setProperty("darklyTabsContentFill", fill);
+        setProperty("darklyTabsContentLine", maximized ? QColor() : EdgeLine);
         QColor topLine = maximized ? QColor() : EdgeLine;
         if (0 && !maximized && hasTopHighlight(this, m_internalSettings)) { // TODO: replace 0 with the future setting, 1 turns it on
             topLine = TopHighlight;
         }
-        setProperty("darklyContentTopLine", topLine);
-        setProperty("darklyBlurShape", round ? floatingTitleBar(this, m_internalSettings) : QRectF());
-        setProperty("darklyBlurRadius", m_scaledCornerRadius);
-        setProperty("darklyContentRadius", contentRadius(this, m_internalSettings, m_scaledCornerRadius));
+        setProperty("darklyTabsContentTopLine", topLine);
+        setProperty("darklyTabsBlurShape", round ? floatingTitleBar(this, m_internalSettings) : QRectF());
+        setProperty("darklyTabsBlurRadius", m_scaledCornerRadius);
+        setProperty("darklyTabsContentRadius", contentRadius(this, m_internalSettings, m_scaledCornerRadius));
     };
     connect(this, &KDecoration3::Decoration::damaged, this, tellEffect);
     connect(this, &KDecoration3::Decoration::blurRegionChanged, this, tellEffect);
@@ -596,7 +596,7 @@ void Decoration::updateBlur()
         // An opaque decoration asks for no blur at all. That also tells the KWin effect
         // that rounds the content not to blur the corners that it fills in the title
         // bar's colour.
-    } else if (floating && maximized && property("darklyBordersBlurred").toBool()) {
+    } else if (floating && maximized && property("darklyTabsBordersBlurred").toBool()) {
         // The title bar, and not the borders. KWin's blur effect takes all that it blurs of a
         // window as one rectangle, and with borders all around the content that is the
         // window: KWin then paints and blurs the whole screen whenever something changes
@@ -609,7 +609,7 @@ void Decoration::updateBlur()
         // and where the blur ends inside of the title bar shows through it. Its height is
         // in whole pixels of the screen, which the region cannot always be, so it is the
         // most of them that do not reach below the title bar. The corners are cut by the
-        // KWin effect, see darklyBlurShape.
+        // KWin effect, see darklyTabsBlurShape.
         const QRectF titleBar = floatingTitleBar(this, m_internalSettings);
         const qreal scale = window()->scale();
         int height = qFloor(titleBar.height());
@@ -641,7 +641,7 @@ bool Decoration::event(QEvent *event)
 {
     // Said by the KWin effect while it gets ready to paint, and other effects are not to be
     // told of another region right then
-    if (event->type() == QEvent::DynamicPropertyChange && static_cast<QDynamicPropertyChangeEvent *>(event)->propertyName() == "darklyBordersBlurred") {
+    if (event->type() == QEvent::DynamicPropertyChange && static_cast<QDynamicPropertyChangeEvent *>(event)->propertyName() == "darklyTabsBordersBlurred") {
         QTimer::singleShot(0, this, &Decoration::updateBlur);
     }
     if (event->type() == QEvent::DynamicPropertyChange && static_cast<QDynamicPropertyChangeEvent *>(event)->propertyName() == "darklyTabs") {
@@ -1425,16 +1425,16 @@ void Decoration::paint(QPainter *painter, const QRectF &repaintRegion)
     }
 
     if (paintsContent) {
-        const qreal radius = property("darklyContentRadius").toReal();
+        const qreal radius = property("darklyTabsContentRadius").toReal();
         QPainterPath shape;
         shape.addRoundedRect(content, radius, radius);
         painter->save();
         painter->setRenderHint(QPainter::Antialiasing);
         painter->fillPath(shape, m_preview->property("windowColor").value<QColor>());
-        const QColor line = property("darklyContentLine").value<QColor>();
+        const QColor line = property("darklyTabsContentLine").value<QColor>();
         if (line.isValid()) {
             painter->fillPath(shape.subtracted(shape.translated(0, -1)), line);
-            painter->fillPath(shape.subtracted(shape.translated(0, 1)), property("darklyContentTopLine").value<QColor>());
+            painter->fillPath(shape.subtracted(shape.translated(0, 1)), property("darklyTabsContentTopLine").value<QColor>());
         }
         painter->restore();
     }

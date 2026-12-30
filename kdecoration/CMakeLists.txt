@@ -1,4 +1,4 @@
-add_definitions(-DTRANSLATION_DOMAIN="darkly_kwin_deco")
+add_definitions(-DTRANSLATION_DOMAIN="darkly_tabs_kwin_deco")
 
 ################# configuration #################
 configure_file(config-darkly.h.cmake ${CMAKE_CURRENT_BINARY_DIR}/config-darkly.h )
@@ -24,7 +24,7 @@ add_library(darklydecoration MODULE
     ${darklydecoration_config_PART_FORMS_HEADERS})
 
 set_target_properties(darklydecoration PROPERTIES
-    OUTPUT_NAME org.kde.darkly
+    OUTPUT_NAME org.kde.darklytabs
 )
 
 target_link_libraries(darklydecoration

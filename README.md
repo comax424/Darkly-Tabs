@@ -8,6 +8,9 @@
 
 ![Darkly](https://github.com/user-attachments/assets/624352f7-ac29-46e4-b2e8-bb7df3ecb7ed)
 
+> [!NOTE]
+> This is **Darkly Tabs**, a modified version of [Darkly](https://github.com/Bali10050/Darkly) whose window decoration can combine windows as tabs in the titlebar. Decoration and KWin effects have names of their own, so it can be installed next to Darkly. The settings are shared in `darklyrc`. The option is off by default: *Combine windows as tabs in the titlebar* in the settings of the decoration.
+
 Forked from the ***lightly*** theme, this style brings a fresh and unique look to your applications
 
 ***
