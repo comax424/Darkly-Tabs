@@ -23,6 +23,7 @@
 
 #include <algorithm>
 #include <memory>
+#include <utility>
 #include <vector>
 
 namespace KWin
@@ -71,10 +72,21 @@ public:
         effects->prePaintWindow(view, window, data);
     }
 
-    bool paintWindow(const RenderTarget &target, const RenderViewport &viewport, EffectWindow *window, int mask, const Region &region, WindowPaintData &data)
-        override
+    // KWin 6.7 returns nothing here, and 6.8 whether it could be painted
+    using PaintResult = decltype(std::declval<Effect &>().paintWindow(std::declval<const RenderTarget &>(),
+                                                                      std::declval<const RenderViewport &>(),
+                                                                      nullptr,
+                                                                      0,
+                                                                      std::declval<const Region &>(),
+                                                                      std::declval<WindowPaintData &>()));
+    PaintResult paintWindow(const RenderTarget &target,
+                            const RenderViewport &viewport,
+                            EffectWindow *window,
+                            int mask,
+                            const Region &region,
+                            WindowPaintData &data) override
     {
-        return isBehind(window) || effects->paintWindow(target, viewport, window, mask, region, data);
+        return isBehind(window) ? PaintResult(true) : effects->paintWindow(target, viewport, window, mask, region, data);
     }
 
 private Q_SLOTS:
