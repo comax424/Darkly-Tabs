@@ -22,6 +22,7 @@
 #include <QTimer>
 
 #include <algorithm>
+#include <chrono>
 #include <memory>
 #include <utility>
 #include <vector>
@@ -64,6 +65,15 @@ public:
 
     // The windows behind the front one are not painted. Otherwise their shadows would add up,
     // and they would show through a front window that is translucent.
+#if KDECORATION_VERSION_MAJOR == 6 && KDECORATION_VERSION_MINOR < 7
+    void prePaintWindow(RenderView *view, EffectWindow *window, WindowPrePaintData &data, std::chrono::milliseconds presentTime) override
+    {
+        if (isBehind(window)) {
+            data.setTranslucent();
+        }
+        effects->prePaintWindow(view, window, data, presentTime);
+    }
+#else
     void prePaintWindow(RenderView *view, EffectWindow *window, WindowPrePaintData &data) override
     {
         if (isBehind(window)) {
@@ -71,8 +81,9 @@ public:
         }
         effects->prePaintWindow(view, window, data);
     }
+#endif
 
-    // KWin 6.7 returns nothing here, and 6.8 whether it could be painted
+    // Before KWin 6.8 nothing is returned here, and since then whether it could be painted
     using PaintResult = decltype(std::declval<Effect &>().paintWindow(std::declval<const RenderTarget &>(),
                                                                       std::declval<const RenderViewport &>(),
                                                                       nullptr,

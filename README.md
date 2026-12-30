@@ -11,7 +11,7 @@ Decoration and KWin effects have names of their own, so they can be installed ne
 
 ## Installing Darkly Tabs
 
-There are no ready-made packages, it is built from source. It needs Plasma 6 on Wayland with **KWin 6.7 or newer**. See what you have with `kwin_wayland --version`.
+There are no ready-made packages, it is built from source. It needs Plasma 6 on Wayland with **KWin 6.6 or newer**. See what you have with `kwin_wayland --version`.
 
 | Distribution (December 2026) | KWin | |
 |---|---|---|
@@ -21,14 +21,15 @@ There are no ready-made packages, it is built from source. It needs Plasma 6 on 
 | openSUSE Tumbleweed | 6.8.4 | not tested |
 | Debian 14 (forky), sid | 6.7.4 | not tested |
 | Kubuntu 26.10 | 6.7.5 | not tested |
+| Kubuntu 26.04 LTS | 6.6.7 | not tested there, but with this version of KWin |
 | KDE neon (User Edition) | 6.8.4 | not tested |
 | Gentoo | 6.7.6, 6.8.4 (`~amd64`) | not tested |
 | Void Linux | 6.8.4 | not tested |
 | Alpine Linux 3.25, edge | 6.8.4 | not tested |
-| Debian 13, Kubuntu 26.04 LTS and older, Linux Mint 22 | older than 6.7 | **does not work** |
+| Debian 13, Kubuntu 25.10 and older, Linux Mint 22 | older than 6.6 | **does not work** |
 | Fedora Kinoite, Bazzite, SteamOS and others with a read-only `/usr`, NixOS | | no instructions, these steps do not work there |
 
-*Not tested* means that nobody has built Darkly Tabs there yet. With KWin 6.7 the code of the tabs was only compiled, not run. The packages below for Fedora, openSUSE, Debian, Kubuntu and Gentoo are the ones with which the original Darkly 0.6.4 is built there, for which reason there are some for Qt 5 among them. Those for KDE neon, Void Linux and Alpine Linux are put together from its README and build files. Reports are welcome.
+*Not tested* means that nobody has built Darkly Tabs there yet. With KWin 6.7 the code of the tabs was only compiled, not run. With KWin 6.6 the effect for the floating titlebar is left out, as it needs 6.7. The packages below for Fedora, openSUSE, Debian, Kubuntu and Gentoo are the ones with which the original Darkly 0.6.4 is built there, for which reason there are some for Qt 5 among them. Those for KDE neon, Void Linux and Alpine Linux are put together from its README and build files. Reports are welcome.
 
 ### 1. Install what is needed to build it
 
@@ -69,7 +70,7 @@ sudo zypper in git cmake gcc-c++ kf6-extra-cmake-modules ki18n-devel frameworkin
 ```
 </details>
 
-<details><summary><b>Debian 14 (forky) and sid, Kubuntu 26.10, KDE neon</b></summary>
+<details><summary><b>Debian 14 (forky) and sid, Kubuntu 26.04 LTS and 26.10, KDE neon</b></summary>
 
 ```
 sudo apt update
