@@ -52,8 +52,13 @@
 #endif
 
 #include <QEvent>
+#include <QHoverEvent>
+#include <QIcon>
+#include <QMouseEvent>
 
+#include <algorithm>
 #include <cmath>
+#include <utility>
 #include <vector>
 
 K_PLUGIN_FACTORY_WITH_JSON(DarklyDecoFactory, "darkly.json", registerPlugin<Darkly::Decoration>(); registerPlugin<Darkly::Button>(); Darkly::EffectLoader::start();)
@@ -639,7 +644,174 @@ bool Decoration::event(QEvent *event)
     if (event->type() == QEvent::DynamicPropertyChange && static_cast<QDynamicPropertyChangeEvent *>(event)->propertyName() == "darklyBordersBlurred") {
         QTimer::singleShot(0, this, &Decoration::updateBlur);
     }
+    if (event->type() == QEvent::DynamicPropertyChange && static_cast<QDynamicPropertyChangeEvent *>(event)->propertyName() == "darklyTabs") {
+        m_hoveredTab = NoTab;
+        update(titleBar());
+    }
     return KDecoration3::Decoration::event(event);
+}
+
+//________________________________________________________________
+QRectF Decoration::tabRect(int index, int count) const
+{
+    const qreal margin = Metrics::TitleBar_SideMargin * settings()->smallSpacing();
+    const qreal left = (m_leftButtons->buttons().isEmpty() ? 0 : m_leftButtons->geometry().right()) + margin;
+    const qreal right = (m_rightButtons->buttons().isEmpty() ? size().width() : m_rightButtons->geometry().left()) - margin;
+    const qreal width = std::min<qreal>(std::max<qreal>(right - left, 0) / count, 20 * settings()->gridUnit());
+    const qreal space = std::max<qreal>(right - left - count * width, 0);
+
+    qreal start = left;
+    switch (m_internalSettings->titleAlignment()) {
+    case InternalSettings::AlignLeft:
+        break;
+    case InternalSettings::AlignRight:
+        start += space;
+        break;
+    case InternalSettings::AlignCenter:
+        start += space / 2;
+        break;
+    default:
+    case InternalSettings::AlignCenterFullWidth:
+        start = std::clamp((size().width() - count * width) / 2, left, left + space);
+        break;
+    }
+    return QRectF(start + index * width, m_titleRect.top(), width, m_titleRect.height()).adjusted(1, 3, -1, -3);
+}
+
+//________________________________________________________________
+QRectF Decoration::tabDetachRect() const
+{
+    const QRectF tab = tabRect(property("darklyTabCurrent").toInt(), property("darklyTabs").toStringList().size());
+    const qreal size = std::min({tab.height() - 2, tab.width(), 16.0});
+    // at the end of the tab, or in its middle if there is room for nothing else
+    const qreal x = tab.width() < 2 * size ? tab.center().x() - size / 2 : tab.right() - size - settings()->smallSpacing() * 2;
+    return QRectF(x, tab.center().y() - size / 2, size, size);
+}
+
+//________________________________________________________________
+int Decoration::tabPartAt(const QPointF &position) const
+{
+    const int count = property("darklyTabs").toStringList().size();
+    if (count == 0 || hideTitleBar()) {
+        return NoTab;
+    }
+    if (tabDetachRect().contains(position)) {
+        return TabDetach;
+    }
+    for (int i = 0; i < count; ++i) {
+        if (i != property("darklyTabCurrent").toInt() && tabRect(i, count).contains(position)) {
+            return i;
+        }
+    }
+    return NoTab;
+}
+
+//________________________________________________________________
+void Decoration::setHoveredTab(int part)
+{
+    if (m_hoveredTab != part) {
+        m_hoveredTab = part;
+        update(titleBar());
+    }
+}
+
+//________________________________________________________________
+void Decoration::mousePressEvent(QMouseEvent *event)
+{
+    KDecoration3::Decoration::mousePressEvent(event);
+    m_pressedTab = !event->isAccepted() && event->button() == Qt::LeftButton ? tabPartAt(event->position()) : NoTab;
+    if (m_pressedTab != NoTab) {
+        event->accept(); // or KWin would begin to move the window
+    }
+}
+
+//________________________________________________________________
+void Decoration::mouseReleaseEvent(QMouseEvent *event)
+{
+    KDecoration3::Decoration::mouseReleaseEvent(event);
+    const int pressed = std::exchange(m_pressedTab, NoTab);
+    if (pressed == NoTab) {
+        return;
+    }
+    event->accept();
+    if (tabPartAt(event->position()) != pressed) {
+        return;
+    }
+    if (pressed == TabDetach) {
+        Q_EMIT tabDetachClicked();
+    } else {
+        Q_EMIT tabClicked(pressed);
+    }
+}
+
+//________________________________________________________________
+void Decoration::hoverMoveEvent(QHoverEvent *event)
+{
+    KDecoration3::Decoration::hoverMoveEvent(event);
+    setHoveredTab(tabPartAt(event->position()));
+}
+
+//________________________________________________________________
+void Decoration::hoverLeaveEvent(QHoverEvent *event)
+{
+    KDecoration3::Decoration::hoverLeaveEvent(event);
+    setHoveredTab(NoTab);
+}
+
+//________________________________________________________________
+void Decoration::paintTabs(QPainter *painter, const QStringList &tabs) const
+{
+    const int current = property("darklyTabCurrent").toInt();
+    const QVariantList icons = property("darklyTabIcons").toList();
+    const qreal spacing = settings()->smallSpacing() * 2;
+    const QRectF detach = tabDetachRect();
+
+    painter->save();
+    painter->setRenderHint(QPainter::Antialiasing);
+    for (int i = 0; i < tabs.size(); ++i) {
+        const QRectF rect = tabRect(i, tabs.size());
+        const qreal radius = std::min(m_scaledCornerRadius, rect.height() / 2);
+        QColor fill(fontColor());
+        fill.setAlphaF(i == current ? 0.2 : i == m_hoveredTab ? 0.12 : 0.05);
+        painter->setPen(Qt::NoPen);
+        painter->setBrush(fill);
+        painter->drawRoundedRect(rect, radius, radius);
+
+        // The icon goes in the middle if there is no room for the caption
+        QRectF content = rect.adjusted(spacing, 0, i == current ? detach.left() - rect.right() - spacing : -spacing, 0);
+        const qreal iconSize = std::min(rect.height() - 2, 16.0);
+        const bool hasCaption = content.width() >= iconSize + spacing + 3 * settings()->gridUnit();
+        if (content.width() < iconSize) {
+            if (i == current) {
+                continue; // the arrow is all that fits
+            }
+            content = rect;
+        }
+        const qreal size = std::min(iconSize, content.width());
+        const QRectF icon(hasCaption ? content.left() : content.center().x() - size / 2, content.center().y() - size / 2, size, size);
+        icons.value(i).value<QIcon>().paint(painter, icon.toRect());
+        if (hasCaption) {
+            content.setLeft(icon.right() + spacing);
+            painter->setPen(fontColor());
+            painter->drawText(content, Qt::AlignCenter | Qt::TextSingleLine, painter->fontMetrics().elidedText(tabs[i], Qt::ElideMiddle, int(content.width())));
+        }
+    }
+
+    // the arrow that takes the window out, inverted like the buttons when the mouse is on it
+    const bool hovered = m_hoveredTab == TabDetach;
+    if (hovered) {
+        painter->setPen(Qt::NoPen);
+        painter->setBrush(fontColor());
+        painter->drawEllipse(detach);
+    }
+    painter->setPen(QPen(hovered ? titleBarColor() : fontColor(), detach.width() / 14));
+    painter->setBrush(Qt::NoBrush);
+    const auto point = [&detach](qreal x, qreal y) {
+        return detach.topLeft() + QPointF(x, y) * detach.width();
+    };
+    painter->drawLine(point(0.3, 0.7), point(0.7, 0.3));
+    painter->drawPolyline(QPolygonF{point(0.4, 0.3), point(0.7, 0.3), point(0.7, 0.6)});
+    painter->restore();
 }
 
 //________________________________________________________________
@@ -838,6 +1010,13 @@ void Decoration::reconfigure()
     m_internalSettings = SettingsProvider::self()->internalSettings(this);
 
     setScaledCornerRadius();
+
+    // for the KWin effect that holds windows together as tabs
+    const bool tabsAllowed = m_internalSettings->windowTabs() && !m_internalSettings->hideTitleBar();
+    if (tabsAllowed != property("darklyTabsAllowed").toBool()) {
+        setProperty("darklyTabsAllowed", tabsAllowed);
+        Q_EMIT tabsAllowedChanged();
+    }
 
     // animation
     m_animation->setDuration(0);
@@ -1385,7 +1564,11 @@ if (m_internalSettings->floatingTitlebar()){
     const QString caption = painter->fontMetrics().elidedText(
         c->caption(), Qt::ElideMiddle, int(captionRectMoved.width())
     );
-    painter->drawText(captionRectMoved, cR.second | Qt::TextSingleLine, caption);
+    if (const QStringList tabs = property("darklyTabs").toStringList(); !tabs.isEmpty()) {
+        paintTabs(painter, tabs);
+    } else {
+        painter->drawText(captionRectMoved, cR.second | Qt::TextSingleLine, caption);
+    }
 
     // draw all buttons
     m_leftButtons->paint(painter, repaintRegion);
@@ -1396,7 +1579,11 @@ if (m_internalSettings->floatingTitlebar()){
     painter->setPen(fontColor());
     const auto cR = captionRect();
     const QString caption = painter->fontMetrics().elidedText(c->caption(), Qt::ElideMiddle, cR.first.width());
-    painter->drawText(cR.first, cR.second | Qt::TextSingleLine, caption);
+    if (const QStringList tabs = property("darklyTabs").toStringList(); !tabs.isEmpty()) {
+        paintTabs(painter, tabs);
+    } else {
+        painter->drawText(cR.first, cR.second | Qt::TextSingleLine, caption);
+    }
 
     // draw all buttons
     m_leftButtons->paint(painter, repaintRegion);

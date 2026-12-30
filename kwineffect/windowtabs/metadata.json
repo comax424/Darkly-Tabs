@@ -1,0 +1,11 @@
+{
+    "KPlugin": {
+        "Category": "Window Management",
+        "Description": "Holds windows together that are combined as tabs in Darkly's title bar",
+        "Description[de]": "Hält Fenster zusammen, die in der Titelleiste von Darkly als Tabs verbunden sind",
+        "EnabledByDefault": true,
+        "License": "GPL",
+        "Name": "Window tabs",
+        "Name[de]": "Fenster-Tabs"
+    }
+}

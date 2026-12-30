@@ -146,6 +146,11 @@
       <default>false</default>
     </entry>
 
+    <!-- windows combined as tabs in the title bar -->
+    <entry name="WindowTabs" type = "Bool">
+      <default>false</default>
+    </entry>
+
     <!-- window specific settings -->
     <entry name="ExceptionType" type="Enum">
       <choices>

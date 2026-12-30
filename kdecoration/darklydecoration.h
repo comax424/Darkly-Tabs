@@ -117,7 +117,20 @@ public:
 public Q_SLOTS:
     virtual bool init() override;
 
+Q_SIGNALS:
+    //*@name for the KWin effect that holds windows together as tabs, see windowTabs.cpp
+    //@{
+    void tabClicked(int index);
+    void tabDetachClicked();
+    void tabsAllowedChanged();
+    //@}
+
 protected:
+    void mousePressEvent(QMouseEvent *event) override;
+    void mouseReleaseEvent(QMouseEvent *event) override;
+    void hoverMoveEvent(QHoverEvent *event) override;
+    void hoverLeaveEvent(QHoverEvent *event) override;
+
     //* the decoration state, which knows whether it is for a maximized window
     std::shared_ptr<KDecoration3::DecorationState> createState() override;
 
@@ -138,6 +151,20 @@ private:
     void createButtons();
     void calculateWindowAndTitleBarShapes(const bool windowShapeOnly = false);
     void paintTitleBar(QPainter *painter, const QRectF &repaintRegion);
+
+    //*@name tabs
+    //@{
+    //* what there is to click on, other than the tab of another window, which is its index
+    enum TabPart {
+        NoTab = -1,
+        TabDetach = -2
+    };
+    QRectF tabRect(int index, int count) const;
+    QRectF tabDetachRect() const;
+    int tabPartAt(const QPointF &position) const;
+    void setHoveredTab(int part);
+    void paintTabs(QPainter *painter, const QStringList &tabs) const;
+    //@}
     void createShadow();
     void setScaledCornerRadius();
 
@@ -171,6 +198,10 @@ private:
 
     //*frame corner radius, scaled according to DPI
     qreal m_scaledCornerRadius = 3;
+
+    //* where the mouse button went down, and where the mouse is, see TabPart
+    int m_pressedTab = NoTab;
+    int m_hoveredTab = NoTab;
 
     //* what shows this decoration as a preview, none if it is that of a window
     QPointer<QObject> m_preview;

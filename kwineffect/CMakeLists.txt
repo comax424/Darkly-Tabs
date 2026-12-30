@@ -7,3 +7,5 @@ target_link_libraries(floatingTitlebar
         KWin::kwin
         KDecoration3::KDecoration
 )
+
+add_subdirectory(windowtabs)

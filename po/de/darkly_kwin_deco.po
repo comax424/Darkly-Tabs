@@ -243,3 +243,14 @@ msgstr "Stärke(&S):"
 
 msgid "Traffic lights"
 msgstr "Ampelschaltflächen"
+
+msgid "Combine windows as tabs in the titlebar"
+msgstr "Fenster als Tabs in der Titelleiste verbinden"
+
+msgid ""
+"Drop a window on the titlebar of another one to combine them. Click on a tab "
+"to switch, and on the arrow in it to take the window out again."
+msgstr ""
+"Ein Fenster auf der Titelleiste eines anderen loslassen, um beide zu "
+"verbinden. Ein Klick auf einen Tab wechselt, der Pfeil darin löst das "
+"Fenster wieder."
