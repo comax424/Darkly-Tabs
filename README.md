@@ -1,3 +1,29 @@
+# Darkly Tabs
+
+**Window tabs in the titlebar: an unofficial fork of [Darkly](https://github.com/Bali10050/Darkly) by Bali10050.** Not the original project. Please report problems with the tabs here and not there.
+
+Drop a window on the titlebar of another one to combine them. Click on a tab to switch, and on the arrow in it to take the window out again. The combined windows are moved, resized, maximized and minimized as one.
+
+Decoration and KWin effects have names of their own, so they can be installed next to Darkly. The settings are shared in `darklyrc`. The tabs are off by default: *Combine windows as tabs in the titlebar* in the settings of the decoration **Darkly Tabs**.
+
+> [!WARNING]
+> Everything below the line is the README of the original. Its packages do not have the tabs, and `install.sh` removes an installed Darkly.
+
+To build and install only the decoration and its effects (Plasma 6 on Wayland, tested with KWin 6.8.4 only):
+
+```
+git clone --single-branch --depth=1 https://github.com/comax424/darkly-tabs.git
+cd darkly-tabs
+cmake -B build -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX=/usr -DBUILD_QT5=OFF -DBUILD_TESTING=OFF
+cmake --build build
+sudo cmake --install build/kdecoration
+sudo cmake --install build/kwineffect
+```
+
+Then log in anew. After each update of KWin it has to be built again, until then there are no tabs.
+
+***
+
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="https://github.com/user-attachments/assets/c768e2b8-692f-4179-ab01-5a7197e3cc8a">
   <source media="(prefers-color-scheme: light)" srcset="https://github.com/user-attachments/assets/5c17d5b2-910c-486b-890b-3cf63801d490">
@@ -7,9 +33,6 @@
 <br>
 
 ![Darkly](https://github.com/user-attachments/assets/624352f7-ac29-46e4-b2e8-bb7df3ecb7ed)
-
-> [!NOTE]
-> This is **Darkly Tabs**, a modified version of [Darkly](https://github.com/Bali10050/Darkly) whose window decoration can combine windows as tabs in the titlebar. Decoration and KWin effects have names of their own, so it can be installed next to Darkly. The settings are shared in `darklyrc`. The option is off by default: *Combine windows as tabs in the titlebar* in the settings of the decoration.
 
 Forked from the ***lightly*** theme, this style brings a fresh and unique look to your applications
 
