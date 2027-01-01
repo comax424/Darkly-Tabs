@@ -142,7 +142,8 @@ function(build_qt6)
             TYPE OPTIONAL
             PURPOSE "Required to use KStyle convenience functionalities in style")
 
-    option(WITH_QQC2_STYLE "Build the style for Qt Quick Controls" ON)
+    # comes with the original Darkly, Darkly Tabs is only the decoration and its effects
+    option(WITH_QQC2_STYLE "Build the style for Qt Quick Controls" OFF)
 
     set(DARKLY_HAVE_KSTYLE ${KF6FrameworkIntegration_FOUND})
     set(DARKLY_HAVE_QTQUICK ${Qt6Quick_FOUND})
