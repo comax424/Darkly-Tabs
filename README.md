@@ -166,6 +166,8 @@ Forked from the ***lightly*** theme, this style brings a fresh and unique look t
 
 QT Application Style
 
+QQC2 style
+
 Window Decoration
 
 Plasma Theme
@@ -192,16 +194,6 @@ Color Scheme
 
 ***
 ***
-
-### QQC2 style
-
-Under development, looking for contributors
-
-<https://github.com/Bali10050/qqc2-darkly-style>
-
-***
-
-***
 ### Reddit community
 
 https://www.reddit.com/r/darklyStyle/
@@ -211,16 +203,3 @@ https://www.reddit.com/r/darklyStyle/
 ### Installing the original Darkly
 
 Darkly Tabs is only the window decoration with its effects. The application style, the color schemes and the Flatpak extension come from the original, which can be installed next to it: [instructions of the original](https://github.com/Bali10050/Darkly#installation).
-
-***
-
-### Transparency
-Plasma by default uses the qqc2-desktop-style, that means Qt Quick applications will mostly look like Qt applications.
-However we don't really have control over how those applications look.
-This also means that if you want to use transparency, you'll need something that can blur things that don't support it by default.
-I recommend checking out [kwin-effects-better-blur-dx](https://github.com/xarblu/kwin-effects-better-blur-dx) or [kwin-effects-glass](https://github.com/4v3ngR/kwin-effects-glass) to get around this issue
-
-> [!NOTE]
-> These effects conflict with the stock blur effect and other effects replacing it.
-
-
